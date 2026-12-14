@@ -1,0 +1,533 @@
+<div class="h-screen w-screen overflow-hidden flex bg-[#0e1015] text-[#f4f5f7]">
+  <!-- Left Navigation Sidebar -->
+  <app-studio-sidebar />
+
+  <!-- Main Workspace Shell -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <!-- Top Header Bar (3-Zone Contract) -->
+    <header
+      class="no-print h-14 px-4 md:px-6 border-b border-white/[0.06] bg-[#111217] flex items-center justify-between gap-4 shrink-0"
+    >
+      <!-- Zone 1: Active Context / Mobile Menu -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          (click)="state.sidebarOpen.set(!state.sidebarOpen())"
+          aria-label="Toggle navigation sidebar"
+          class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.07]"
+        >
+          <mat-icon class="!text-[20px] !w-5 !h-5 leading-5">menu</mat-icon>
+        </button>
+        <div class="flex items-center gap-2 text-sm font-medium text-zinc-200 whitespace-nowrap truncate">
+          <span class="font-display font-semibold text-white">AI Studio.com</span>
+          <span class="text-zinc-600" aria-hidden="true">/</span>
+          <span class="text-zinc-400 truncate">{{ activeLabel() }}</span>
+        </div>
+      </div>
+
+      <!-- Zone 2: Model Selector Dropdown -->
+      <div class="flex items-center shrink-0">
+        <app-model-selector />
+      </div>
+
+      <!-- Zone 3: Single Primary Action -->
+      <div class="hidden sm:flex items-center shrink-0">
+        <button
+          type="button"
+          (click)="goHome()"
+          class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 font-medium text-xs hover:bg-zinc-200 transition-colors whitespace-nowrap shrink-0"
+        >
+          <mat-icon class="!text-[16px] !w-4 !h-4 leading-4">add</mat-icon>
+          <span>New Studio</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Error Notification Banner -->
+    @if (state.errorBanner(); as errMsg) {
+      <div
+        role="alert"
+        class="no-print px-4 md:px-6 py-2.5 bg-rose-500/15 border-b border-rose-400/30 flex items-center justify-between gap-3 text-xs text-rose-200"
+      >
+        <div class="flex items-center gap-2 min-w-0">
+          <mat-icon class="!text-[16px] !w-4 !h-4 leading-4 text-rose-400 shrink-0">error_outline</mat-icon>
+          <span class="truncate">{{ errMsg }}</span>
+        </div>
+        <button
+          type="button"
+          (click)="state.errorBanner.set(null)"
+          class="text-rose-300 hover:text-white shrink-0"
+          aria-label="Dismiss error"
+        >
+          <mat-icon class="!text-[16px] !w-4 !h-4 leading-4">close</mat-icon>
+        </button>
+      </div>
+    }
+
+    <!-- Active Studio Viewport -->
+    <main class="flex-1 overflow-hidden relative bg-[#0e1015]">
+      <img
+        src="/assets/coastal-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        referrerpolicy="no-referrer"
+        class="no-print pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-45"
+      />
+      <div
+        aria-hidden="true"
+        class="no-print pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e1015]/65 via-[#0e1015]/75 to-[#0e1015]/95"
+      ></div>
+      <div class="relative z-10 h-full overflow-hidden">
+      @switch (state.activeMode()) {
+        @case ('hub') {
+          <div class="h-full overflow-y-auto px-4 md:px-8 py-8 md:py-12">
+            <div class="max-w-4xl mx-auto flex flex-col items-center">
+              <!-- Quiet Unboxed Capability Line -->
+              <div class="text-xs text-zinc-400 flex items-center gap-2 mb-5">
+                <span class="text-sky-400 font-medium">Gemini 4 Hydrogen &amp; 3.8 Speech</span>
+                <span aria-hidden="true">·</span>
+                <span>All Models Free</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero Paywalls</span>
+              </div>
+
+              <!-- Central Brand Mark & Headline -->
+              <div class="flex flex-col items-center text-center mb-7">
+                <svg class="w-11 h-11 mb-3.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="heroPrism" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="50%" stop-color="#34d399" />
+                      <stop offset="100%" stop-color="#818cf8" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M16 3L28 24H4L16 3Z"
+                    stroke="url(#heroPrism)"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                    fill="url(#heroPrism)"
+                    fill-opacity="0.18"
+                  />
+                  <path d="M16 9L22 21H10L16 9Z" fill="url(#heroPrism)" fill-opacity="0.78" />
+                </svg>
+                <h1 class="font-display text-3xl md:text-4xl font-semibold tracking-tight text-white text-balance">
+                  Build your ideas with AI Studio.com
+                </h1>
+              </div>
+
+              <!-- Central Prompt Composer -->
+              <div class="w-full max-w-3xl rounded-2xl bg-[#181a21]/90 backdrop-blur-md border border-white/[0.12] p-4 shadow-xl focus-within:border-sky-400/50 transition-colors">
+                @if (hubAttachments().length > 0) {
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    @for (att of hubAttachments(); track att.name; let i = $index) {
+                      <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#232631] text-xs text-zinc-200">
+                        <span class="truncate max-w-[160px]">{{ att.name }}</span>
+                        <button type="button" (click)="removeHubAttachment(i)" class="text-zinc-400 hover:text-white">
+                          <mat-icon class="!text-[14px] !w-3.5 !h-3.5 leading-3.5">close</mat-icon>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <textarea
+                  rows="3"
+                  [value]="hubPrompt()"
+                  (input)="onHubPromptInput($event)"
+                  (keydown.enter)="onHubEnter($event)"
+                  placeholder="What do you want to build, write, design, or generate today?"
+                  class="w-full bg-transparent text-[15px] text-white placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
+                ></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06] mt-2">
+                  <div class="flex items-center gap-2">
+                    <label
+                      class="cursor-pointer w-8 h-8 rounded-lg bg-[#222530] hover:bg-[#2a2e3c] flex items-center justify-center text-zinc-300 transition-colors"
+                      title="Attach image or reference"
+                    >
+                      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] leading-[18px]">add</mat-icon>
+                      <input type="file" accept="image/*" class="hidden" (change)="onHubFileSelected($event)" />
+                    </label>
+
+                    <select
+                      aria-label="Target studio mode"
+                      [value]="state.hubTargetMode()"
+                      (change)="onHubModeChange($event)"
+                      class="bg-[#222530] hover:bg-[#2a2e3c] border border-white/[0.08] rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-200 focus:outline-none cursor-pointer"
+                    >
+                      <option value="app">App Builder</option>
+                      <option value="chat">Smart Chat</option>
+                      <option value="image">Image Studio</option>
+                      <option value="video">Video Studio</option>
+                      <option value="voices">Voice Studio</option>
+                      <option value="sound">Sound Creator</option>
+                      <option value="pdf">PDF Report</option>
+                      <option value="slides">Slides Deck</option>
+                      <option value="sheets">Sheets Data</option>
+                      <option value="docs">Docs Writer</option>
+                    </select>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      (click)="surpriseMe()"
+                      [disabled]="surprising()"
+                      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors whitespace-nowrap"
+                    >
+                      <mat-icon class="!text-[16px] !w-4 !h-4 leading-4 text-sky-400">auto_awesome</mat-icon>
+                      <span>{{ surprising() ? 'Thinking...' : 'Surprise me' }}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="toggleHubVoice()"
+                      [title]="hubListening() ? 'Stop voice input' : 'Speak prompt'"
+                      class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                      [class.bg-rose-500/20]="hubListening()"
+                      [class.text-rose-300]="hubListening()"
+                      [class.bg-[#222530]]="!hubListening()"
+                      [class.text-zinc-300]="!hubListening()"
+                      [class.hover:text-white]="!hubListening()"
+                    >
+                      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] leading-[18px]">
+                        {{ hubListening() ? 'mic_off' : 'mic' }}
+                      </mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="launchFromHub()"
+                      [disabled]="launching() || !hubPrompt().trim()"
+                      aria-label="Run prompt"
+                      class="w-9 h-8 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 disabled:opacity-40 flex items-center justify-center transition-colors"
+                    >
+                      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] leading-[18px]">
+                        {{ launching() ? 'hourglass_top' : 'arrow_upward' }}
+                      </mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Action Studio Buttons -->
+              <div class="flex flex-wrap items-center justify-center gap-2 mt-5 max-w-3xl">
+                @for (chip of quickModes; track chip.mode) {
+                  <button
+                    type="button"
+                    (click)="selectQuickMode(chip.mode)"
+                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors whitespace-nowrap"
+                    [class.bg-white/[0.1]]="state.hubTargetMode() === chip.mode"
+                    [class.border-sky-400/40]="state.hubTargetMode() === chip.mode"
+                    [class.text-white]="state.hubTargetMode() === chip.mode"
+                    [class.bg-[#161820]]="state.hubTargetMode() !== chip.mode"
+                    [class.border-white/[0.08]]="state.hubTargetMode() !== chip.mode"
+                    [class.text-zinc-300]="state.hubTargetMode() !== chip.mode"
+                    [class.hover:bg-[#1e212c]]="state.hubTargetMode() !== chip.mode"
+                  >
+                    <mat-icon class="!text-[16px] !w-4 !h-4 leading-4" [class]="chip.colorClass">
+                      {{ chip.icon }}
+                    </mat-icon>
+                    <span>{{ chip.label }}</span>
+                  </button>
+                }
+              </div>
+
+              <!-- Lower Gallery Section (My Apps / Featured Templates) -->
+              <section class="w-full mt-12 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+                  <div class="flex items-center gap-1 p-1 rounded-xl bg-[#161820] border border-white/[0.06]">
+                    <button
+                      type="button"
+                      (click)="hubTab.set('templates')"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                      [class.bg-white/[0.1]]="hubTab() === 'templates'"
+                      [class.text-white]="hubTab() === 'templates'"
+                      [class.text-zinc-400]="hubTab() !== 'templates'"
+                    >
+                      Featured Studios
+                    </button>
+                    <button
+                      type="button"
+                      (click)="hubTab.set('projects')"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap"
+                      [class.bg-white/[0.1]]="hubTab() === 'projects'"
+                      [class.text-white]="hubTab() === 'projects'"
+                      [class.text-zinc-400]="hubTab() !== 'projects'"
+                    >
+                      My Projects ({{ state.savedProjects().length }})
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="state.activeMode.set('gallery')"
+                    class="flex items-center gap-1 text-xs text-zinc-400 hover:text-white transition-colors"
+                  >
+                    <span>Browse all</span>
+                    <mat-icon class="!text-[15px] !w-[15px] !h-[15px] leading-[15px]">arrow_forward</mat-icon>
+                  </button>
+                </div>
+
+                @if (hubTab() === 'templates') {
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    @for (tpl of state.featuredTemplates; track tpl.id) {
+                      <button
+                        type="button"
+                        (click)="runTemplate(tpl)"
+                        class="text-left p-4 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-white/[0.07] transition-colors flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <div class="text-[11px] font-medium text-sky-400">{{ tpl.tag }}</div>
+                          <h3 class="font-display text-sm font-semibold text-white mt-1 leading-snug">
+                            {{ tpl.title }}
+                          </h3>
+                          <p class="text-xs text-zinc-400 mt-1 line-clamp-2">{{ tpl.subtitle }}</p>
+                        </div>
+                        <div class="text-[11px] text-zinc-500 flex items-center gap-1">
+                          <span>Open studio</span>
+                          <mat-icon class="!text-[14px] !w-3.5 !h-3.5 leading-3.5">arrow_forward</mat-icon>
+                        </div>
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  @if (state.savedProjects().length === 0) {
+                    <div class="rounded-xl border border-white/[0.07] bg-[#15171e] p-8 text-center">
+                      <p class="text-sm text-zinc-300">No saved projects yet.</p>
+                      <p class="text-xs text-zinc-500 mt-1">
+                        Every app, image, video, PDF, slide deck, spreadsheet, or document you generate is saved here automatically.
+                      </p>
+                    </div>
+                  } @else {
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      @for (proj of state.savedProjects(); track proj.id) {
+                        <div class="rounded-xl bg-[#15171e] border border-white/[0.07] p-4 flex flex-col justify-between gap-3">
+                          <div>
+                            <div class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+                              <span class="uppercase font-medium text-emerald-400">{{ proj.mode }}</span>
+                              <span aria-hidden="true">·</span>
+                              <span class="truncate">{{ proj.modelUsed }}</span>
+                            </div>
+                            <h3 class="font-display text-sm font-semibold text-white mt-1 truncate">
+                              {{ proj.title }}
+                            </h3>
+                            <p class="text-xs text-zinc-400 mt-1 line-clamp-2">{{ proj.prompt }}</p>
+                          </div>
+                          <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                            <button
+                              type="button"
+                              (click)="state.openSavedProject(proj)"
+                              class="text-xs font-medium text-sky-400 hover:text-sky-300"
+                            >
+                              Open
+                            </button>
+                            <button
+                              type="button"
+                              (click)="state.deleteProject(proj.id)"
+                              class="text-xs text-zinc-500 hover:text-rose-400"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+              </section>
+            </div>
+          </div>
+        }
+
+        @case ('chat') {
+          <app-playground-chat />
+        }
+        @case ('app') {
+          <app-builder-studio />
+        }
+        @case ('image') {
+          <app-image-studio />
+        }
+        @case ('video') {
+          <app-video-studio />
+        }
+        @case ('voices') {
+          <app-voice-studio />
+        }
+        @case ('sound') {
+          <app-sound-studio />
+        }
+        @case ('pdf') {
+          <app-pdf-studio />
+        }
+        @case ('slides') {
+          <app-slides-studio />
+        }
+        @case ('sheets') {
+          <app-sheets-studio />
+        }
+        @case ('docs') {
+          <app-docs-studio />
+        }
+
+        @case ('history') {
+          <div class="h-full overflow-y-auto p-6 max-w-4xl mx-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <div>
+                <h2 class="font-display text-xl font-semibold text-white">Session History</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Recent chat conversations and generated artifacts.</p>
+              </div>
+              <button
+                type="button"
+                (click)="state.activeMode.set('chat')"
+                class="px-3.5 py-1.5 rounded-lg bg-[#1c1f28] text-xs font-medium text-white hover:bg-[#252936]"
+              >
+                Open Playground
+              </button>
+            </div>
+
+            @if (state.chatMessages().length === 0 && state.savedProjects().length === 0) {
+              <div class="rounded-xl border border-white/[0.07] bg-[#15171e] p-10 text-center text-sm text-zinc-400">
+                Your activity history will appear here once you chat or create in any studio.
+              </div>
+            } @else {
+              @if (state.chatMessages().length > 0) {
+                <div class="rounded-xl bg-[#15171e] border border-white/[0.07] p-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-sky-400">Playground Conversation ({{ state.chatMessages().length }} messages)</span>
+                    <button
+                      type="button"
+                      (click)="state.activeMode.set('chat')"
+                      class="text-xs text-zinc-200 hover:underline"
+                    >
+                      Resume chat
+                    </button>
+                  </div>
+                  <div class="space-y-2 max-h-56 overflow-y-auto">
+                    @for (m of state.chatMessages().slice(-6); track m.id) {
+                      <div class="text-xs text-zinc-300 truncate">
+                        <span class="font-semibold text-zinc-100">{{ m.role === 'user' ? 'You:' : 'AI:' }}</span>
+                        {{ m.text }}
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (state.savedProjects().length > 0) {
+                <div class="space-y-2.5">
+                  @for (proj of state.savedProjects(); track proj.id) {
+                    <div class="rounded-xl bg-[#15171e] border border-white/[0.07] p-4 flex items-center justify-between gap-4">
+                      <div class="min-w-0">
+                        <div class="text-xs text-zinc-400">
+                          <span class="uppercase text-emerald-400 font-medium">{{ proj.mode }}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{{ proj.modelUsed }}</span>
+                        </div>
+                        <div class="font-display text-sm font-semibold text-white truncate mt-0.5">{{ proj.title }}</div>
+                      </div>
+                      <button
+                        type="button"
+                        (click)="state.openSavedProject(proj)"
+                        class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white shrink-0"
+                      >
+                        Open
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @case ('projects') {
+          <div class="h-full overflow-y-auto p-6 max-w-5xl mx-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <div>
+                <h2 class="font-display text-xl font-semibold text-white">My Projects</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">All apps, images, videos, PDFs, slides, sheets, and docs saved locally.</p>
+              </div>
+            </div>
+
+            @if (state.savedProjects().length === 0) {
+              <div class="rounded-xl border border-white/[0.07] bg-[#15171e] p-10 text-center space-y-3">
+                <p class="text-sm text-zinc-300">You have not created any projects yet.</p>
+                <button
+                  type="button"
+                  (click)="goHome()"
+                  class="px-4 py-2 rounded-xl bg-white text-zinc-950 text-xs font-medium"
+                >
+                  Create your first project
+                </button>
+              </div>
+            } @else {
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @for (proj of state.savedProjects(); track proj.id) {
+                  <div class="rounded-xl bg-[#15171e] border border-white/[0.07] p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+                        <span class="uppercase font-medium text-sky-400">{{ proj.mode }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="truncate">{{ proj.modelUsed }}</span>
+                      </div>
+                      <h3 class="font-display text-sm font-semibold text-white mt-1 truncate">{{ proj.title }}</h3>
+                      <p class="text-xs text-zinc-400 mt-1 line-clamp-2">{{ proj.prompt }}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                      <button
+                        type="button"
+                        (click)="state.openSavedProject(proj)"
+                        class="text-xs font-medium text-sky-400 hover:text-sky-300"
+                      >
+                        Open in Studio
+                      </button>
+                      <button
+                        type="button"
+                        (click)="state.deleteProject(proj.id)"
+                        class="text-xs text-zinc-500 hover:text-rose-400"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @case ('gallery') {
+          <div class="h-full overflow-y-auto p-6 max-w-5xl mx-auto space-y-5">
+            <div class="border-b border-white/[0.06] pb-3">
+              <h2 class="font-display text-xl font-semibold text-white">Studio Gallery &amp; Templates</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Launch any studio workflow with one click, completely free.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (tpl of state.featuredTemplates; track tpl.id) {
+                <button
+                  type="button"
+                  (click)="runTemplate(tpl)"
+                  class="text-left p-5 rounded-xl bg-[#15171e] hover:bg-[#1b1f29] border border-white/[0.08] transition-colors flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div class="text-xs font-medium text-sky-400">{{ tpl.tag }}</div>
+                    <h3 class="font-display text-base font-semibold text-white mt-1">{{ tpl.title }}</h3>
+                    <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">{{ tpl.subtitle }}</p>
+                  </div>
+                  <div class="text-xs font-medium text-zinc-200 flex items-center gap-1">
+                    <span>Launch template</span>
+                    <mat-icon class="!text-[15px] !w-[15px] !h-[15px] leading-[15px]">arrow_forward</mat-icon>
+                  </div>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      }
+      </div>
+    </main>
+  </div>
+</div>

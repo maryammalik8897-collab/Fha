@@ -1,0 +1,6 @@
+{
+  "name": "AI Studio",
+  "description": "All-in-one free AI studio for smart chat, web app building, vector image generation, animated video synthesis, PDF reports, slide decks, spreadsheets, documents, and all voices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
